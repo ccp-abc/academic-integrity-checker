@@ -1,0 +1,189 @@
+{% extends 'compare/base.html' %}
+{% load static %}
+
+{% block title %}检测工作台 · 学术规范检测系统{% endblock %}
+
+{% block content %}
+<section class="hero reveal">
+<div class="hero-copy">
+<span class="eyebrow">ACADEMIC INTEGRITY CHECK</span>
+<h1>让每一份学术成果<br><em>都经得起检验</em></h1>
+<p>双源文本比对 · 字符级重复识别 · 可视化差异报告</p>
+<div class="chips">
+<span><i></i>13 字重复阈值</span>
+<span><i></i>三种输入方式</span>
+<span><i></i>本地保存报告</span>
+</div>
+</div>
+<div class="hero-visual" aria-hidden="true">
+<div class="orbit orbit-1"></div>
+<div class="orbit orbit-2"></div>
+<div class="orbit orbit-3"></div>
+<div class="scan-core">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+</div>
+<div class="scan-line"></div>
+</div>
+</section>
+
+<form method="post" enctype="multipart/form-data" class="workspace" id="compareForm">
+{% csrf_token %}
+<div class="source-grid">
+{% include 'compare/_source_card.html' with side=1 kind=kind1 prev_text=prev_text1|default:'' prev_url=prev_url1|default:'' file_label=label1|default:'' threshold=threshold %}
+<div class="swap-col">
+<button type="button" class="swap-btn" id="swapBtn" title="交换两侧内容" aria-label="交换两侧内容">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h12m0 0l-3-3m3 3l-3 3"/><path d="M17 17H5m0 0l3-3m-3 3l3 3"/></svg>
+</button>
+</div>
+{% include 'compare/_source_card.html' with side=2 kind=kind2 prev_text=prev_text2|default:'' prev_url=prev_url2|default:'' file_label=label2|default:'' threshold=threshold %}
+</div>
+
+<div class="option-bar">
+<div class="option-group">
+<label for="threshold">重复阈值</label>
+<input type="number" id="threshold" name="threshold" min="{{ min_threshold }}" max="{{ max_threshold }}" value="{{ threshold }}" data-threshold-input>
+<span class="option-unit">字</span>
+</div>
+<label class="check-option"><input type="checkbox" name="ignore_punctuation" value="1" {% if ignore_punctuation != 0 %}checked{% endif %}><span>忽略标点符号</span></label>
+<label class="check-option"><input type="checkbox" name="use_synonyms" value="1" {% if use_synonyms %}checked{% endif %}><span>同义词归一</span></label>
+<label class="check-option"><input type="checkbox" name="async_mode" value="1" checked><span>后台异步检测</span></label>
+</div>
+
+{% if error %}
+<div class="alert error">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/></svg>
+<span>{{ error }}</span>
+</div>
+{% endif %}
+
+<div class="action-bar">
+<button type="submit" name="action" value="compare" class="btn btn-primary">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+开始检测
+</button>
+<button type="submit" name="action" value="merge_right_to_left" class="btn btn-ghost">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h12m0 0l-3-3m3 3l-3 3"/><path d="M20 17H8m0 0l3-3m-3 3l3 3"/></svg>
+右合并到左
+</button>
+<button type="submit" name="action" value="merge_left_to_right" class="btn btn-ghost">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7H8m0 0l3-3m-3 3l3 3"/><path d="M4 17h12m0 0l-3-3m3 3l3 3"/></svg>
+左合并到右
+</button>
+<span class="shortcut">Ctrl + Enter 快速检测</span>
+</div>
+</form>
+
+{% if metrics %}
+<section class="results reveal" id="results">
+<div class="section-head">
+<div><span class="eyebrow">DETECTION RESULT</span><h2>检测结果</h2></div>
+<span class="level-badge level-{{ metrics.level }}">{{ metrics.level_text }}</span>
+</div>
+<div class="result-grid">
+<div class="gauge-card">
+<div class="gauge" data-value="{{ metrics.rate }}">
+<div class="gauge-inner"><strong class="gauge-number">0.0%</strong><span>重复率</span></div>
+</div>
+<p>重复字符占最长文本的比重</p>
+</div>
+<div class="stat-card">
+<span>词级相似度</span>
+<strong class="stat-value" data-target="{{ metrics.token_similarity }}" data-scale="100" data-suffix="%">0%</strong>
+<small>基于中文分词与同义词归一</small>
+</div>
+<div class="stat-card">
+<span>综合相似度</span>
+<strong class="stat-value" data-target="{{ metrics.similarity }}" data-scale="100" data-suffix="%">0%</strong>
+<small>字符序列整体匹配程度</small>
+</div>
+<div class="stat-card">
+<span>重复片段</span>
+<strong class="stat-value" data-target="{{ metrics.count }}" data-scale="1" data-suffix="">0</strong>
+<small>长度 ≥ {{ threshold }} 字的匹配块</small>
+</div>
+<div class="stat-card">
+<span>最长连续重复</span>
+<strong class="stat-value" data-target="{{ metrics.longest }}" data-scale="1" data-suffix=" 字">0 字</strong>
+<small>需要重点核查的片段</small>
+</div>
+<div class="stat-card">
+<span>参与检测字符</span>
+<strong class="stat-value" data-target="{{ metrics.total_chars }}" data-scale="1" data-suffix=" 字">0 字</strong>
+<small>以较长文本为基准</small>
+</div>
+</div>
+<div class="report-actions">
+<a href="{% url 'view_report' record.token %}" target="_blank" class="btn btn-small btn-primary">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+查看完整报告
+</a>
+<div class="export-group">
+<a href="{% url 'export_diff' record.token %}" class="btn btn-small btn-ghost">HTML</a>
+<a href="{% url 'export_docx' record.token %}" class="btn btn-small btn-ghost">Word</a>
+<a href="{% url 'export_pdf' record.token %}" class="btn btn-small btn-ghost">PDF</a>
+</div>
+<span class="report-id">报告编号 {{ record.token|stringformat:'s'|truncatechars:8 }}</span>
+</div>
+</section>
+{% endif %}
+
+{% if highlighted_text1 %}
+<section class="diff-section reveal" id="diffSection">
+<div class="section-head">
+<div><span class="eyebrow">TEXT COMPARISON</span><h2>差异分析</h2></div>
+<div class="diff-tools">
+<div class="mini-tabs">
+<button type="button" class="mini-tab active" data-target="marked">标注视图</button>
+<button type="button" class="mini-tab" data-target="diff">逐行差异</button>
+</div>
+<div class="mark-nav">
+<button type="button" id="prevMark" aria-label="上一个重复片段">‹</button>
+<span id="markCounter">0 / 0</span>
+<button type="button" id="nextMark" aria-label="下一个重复片段">›</button>
+</div>
+</div>
+</div>
+<div class="tab-panel active" data-panel="marked">
+<div class="legend"><span class="swatch"></span>黄色标记为连续 {{ threshold }} 字以上的重复内容</div>
+<div class="text-grid">
+<article class="text-panel">
+<header><span class="dot dot-a"></span>内容源 1 · {{ label1 }}</header>
+<div class="text-body" data-diff-body>{{ highlighted_text1|safe }}</div>
+</article>
+<article class="text-panel">
+<header><span class="dot dot-b"></span>内容源 2 · {{ label2 }}</header>
+<div class="text-body" data-diff-body>{{ highlighted_text2|safe }}</div>
+</article>
+</div>
+</div>
+<div class="tab-panel" data-panel="diff" hidden>
+<div class="diff-table">{{ diff_html|safe }}</div>
+</div>
+</section>
+{% endif %}
+
+{% if merged_result %}
+<section class="merge-section reveal">
+<div class="section-head">
+<div><span class="eyebrow">MERGE RESULT</span><h2>合并结果 · {{ merge_direction }}</h2></div>
+<button type="button" class="btn btn-small btn-ghost" data-copy="mergeBox">复制结果</button>
+</div>
+<pre class="merge-box" id="mergeBox">{{ merged_result }}</pre>
+</section>
+{% endif %}
+
+{% if recent %}
+<section class="recent reveal">
+<div class="section-head"><div><span class="eyebrow">RECENT</span><h2>最近检测</h2></div><a href="{% url 'list_reports' %}" class="link">全部报告 →</a></div>
+<div class="recent-list">
+{% for item in recent %}
+<a href="{% url 'view_report' item.token %}">
+<span class="recent-name">{{ item.source1_label|truncatechars:18 }} ↔ {{ item.source2_label|truncatechars:18 }}</span>
+<span class="recent-rate">{% widthratio item.rate 1 100 %}%</span>
+<time>{{ item.created_at|date:'m-d H:i' }}</time>
+</a>
+{% endfor %}
+</div>
+</section>
+{% endif %}
+{% endblock %}

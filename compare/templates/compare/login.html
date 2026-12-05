@@ -1,0 +1,14 @@
+{% extends 'compare/auth_base.html' %}
+{% block title %}登录 · 学术规范检测系统{% endblock %}
+{% block auth_content %}
+<h1>欢迎回来</h1>
+<p class="auth-sub">登录后即可查看你的专属检测报告与语料库。</p>
+{% if messages %}{% for message in messages %}<div class="auth-error">{{ message }}</div>{% endfor %}{% endif %}
+<form method="post" class="auth-form">
+{% csrf_token %}
+<label>用户名<input type="text" name="username" required autofocus placeholder="请输入用户名"></label>
+<label>密码<input type="password" name="password" required placeholder="请输入密码"></label>
+<button type="submit" class="btn btn-primary">登录</button>
+</form>
+<p class="auth-foot">还没有账号？<a href="{% url 'register' %}">立即注册</a></p>
+{% endblock %}

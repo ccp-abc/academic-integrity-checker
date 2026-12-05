@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}学术规范检测系统{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=5">
+</head>
+<body class="auth-page">
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="orb orb-a" aria-hidden="true"></div>
+<div class="orb orb-b" aria-hidden="true"></div>
+<div class="auth-shell">
+<a class="brand" href="{% url 'index' %}">
+<span class="brand-mark">
+<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+</span>
+<span class="brand-text">学术规范检测系统</span>
+</a>
+<div class="auth-card reveal visible">
+<div class="auth-icon">
+<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+</div>
+{% block auth_content %}{% endblock %}
+</div>
+<p class="auth-tip">字符级比对 · 语料库批量检测 · 多格式报告导出</p>
+</div>
+<script src="{% static 'js/main.js' %}?v=5"></script>
+</body>
+</html>

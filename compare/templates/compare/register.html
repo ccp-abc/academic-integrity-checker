@@ -1,0 +1,18 @@
+{% extends 'compare/auth_base.html' %}
+{% block title %}注册 · 学术规范检测系统{% endblock %}
+{% block auth_content %}
+<h1>创建账号</h1>
+<p class="auth-sub">注册后你的检测记录会独立保存，不会被其他用户看到。</p>
+<form method="post" class="auth-form">
+{% csrf_token %}
+{% for field in form %}
+<label>{{ field.label }}
+{{ field }}
+{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+{% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+</label>
+{% endfor %}
+<button type="submit" class="btn btn-primary">注册并登录</button>
+</form>
+<p class="auth-foot">已有账号？<a href="{% url 'login' %}">返回登录</a></p>
+{% endblock %}

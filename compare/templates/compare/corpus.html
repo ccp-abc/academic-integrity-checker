@@ -1,0 +1,50 @@
+{% extends 'compare/base.html' %}
+{% block title %}语料库管理 · 学术规范检测系统{% endblock %}
+{% block content %}
+<section class="page-head reveal">
+<div>
+<span class="eyebrow">CORPUS</span>
+<h1>我的语料库</h1>
+<p>添加参考文献后，可以用一篇文本批量比对整个语料库，快速定位高相似文档。</p>
+</div>
+<a href="{% url 'batch_compare' %}" class="btn btn-small btn-primary">开始批量比对</a>
+</section>
+
+<section class="corpus-grid">
+<div class="corpus-form reveal">
+<h2>添加文献</h2>
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+<form method="post" enctype="multipart/form-data">
+{% csrf_token %}
+<input type="hidden" name="action" value="add">
+<label class="field-label">文献标题<input type="text" name="title" required placeholder="例如：2026 学术规范研究报告"></label>
+<label class="field-label">上传文件<input type="file" name="file" accept=".txt,.md,.csv,.docx"></label>
+<div class="or-line">或者</div>
+<label class="field-label">粘贴文本<textarea name="text" rows="8" placeholder="将文献正文粘贴到这里…"></textarea></label>
+<button type="submit" class="btn btn-primary">加入语料库</button>
+</form>
+</div>
+<div class="corpus-list reveal">
+<div class="section-head"><div><span class="eyebrow">DOCUMENTS</span><h2>已收录 {{ documents|length }} 篇</h2></div></div>
+{% if documents %}
+<div class="doc-list">
+{% for doc in documents %}
+<div class="doc-item">
+<div class="doc-icon">
+<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h4"/></svg>
+</div>
+<div class="doc-main">
+<strong>{{ doc.title }}</strong>
+<span>{{ doc.text|truncatechars:60 }}</span>
+<time>{{ doc.created_at|date:'Y-m-d H:i' }}{% if doc.filename %} · {{ doc.filename }}{% endif %}</time>
+</div>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ doc.id }}"><button type="submit" class="icon-btn danger" title="删除">×</button></form>
+</div>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty-mini">语料库还是空的，先在左侧添加几篇文献。</div>
+{% endif %}
+</div>
+</section>
+{% endblock %}

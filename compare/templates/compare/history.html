@@ -1,0 +1,99 @@
+{% extends 'compare/base.html' %}
+
+{% block title %}历史报告 · 学术规范检测系统{% endblock %}
+
+{% block content %}
+<section class="page-head reveal">
+<div>
+<span class="eyebrow">ARCHIVE</span>
+<h1>历史报告</h1>
+<p>每次检测都会生成一份可回溯的报告，数据保存在本地数据库中。</p>
+</div>
+<div class="head-tools">
+<input type="search" id="historyFilter" placeholder="筛选来源或编号…" aria-label="筛选报告">
+<a href="{% url 'index' %}" class="btn btn-small btn-primary">新建检测</a>
+</div>
+</section>
+
+{% if batches %}
+<section class="history-card reveal">
+<div class="history-summary"><span>批量比对报告</span><span>{{ batches|length }} 份</span></div>
+<div class="table-wrap">
+<table class="history-table">
+<thead><tr><th>任务名称</th><th>候选文献</th><th>生成时间</th><th>操作</th></tr></thead>
+<tbody>
+{% for batch in batches %}
+<tr>
+<td><strong>{{ batch.title }}</strong><div class="history-id">{{ batch.token|stringformat:'s'|truncatechars:13 }}</div></td>
+<td>{{ batch.results|length }} 篇</td>
+<td>{{ batch.created_at|date:'Y-m-d H:i' }}</td>
+<td><a href="{% url 'batch_detail' batch.token %}" class="btn btn-small btn-ghost">查看结果</a></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+{% endif %}
+
+<section class="history-card reveal">
+<div class="history-summary"><span>双文本检测报告</span><span>{{ records|length }} 份</span></div>
+{% if records %}
+<div class="history-summary">
+<span>共 {{ records|length }} 份报告</span>
+<span>按生成时间倒序排列</span>
+</div>
+<div class="table-wrap">
+<table class="history-table">
+<thead>
+<tr><th>检测来源</th><th>重复率</th><th>重复片段</th><th>最长重复</th><th>生成时间</th><th>操作</th></tr>
+</thead>
+<tbody>
+{% for item in records %}
+<tr data-search="{{ item.source1_label }} {{ item.source2_label }} {{ item.token }}">
+<td>
+<div class="history-source">{{ item.source1_label|truncatechars:22 }} <span>↔</span> {{ item.source2_label|truncatechars:22 }}</div>
+<div class="history-id">{{ item.token|stringformat:'s'|truncatechars:13 }}</div>
+</td>
+<td>
+<div class="rate-cell">
+<div class="rate-bar"><i style="width:{% widthratio item.rate 1 100 %}%"></i></div>
+<strong>{% widthratio item.rate 1 100 %}%</strong>
+</div>
+</td>
+<td>{{ item.repeat_count }}</td>
+<td>{{ item.max_block }} 字</td>
+<td><time>{{ item.created_at|date:'Y-m-d H:i' }}</time></td>
+<td>
+<div class="row-actions">
+<a href="{% url 'view_report' item.token %}" target="_blank" class="icon-btn" title="查看报告">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+</a>
+<a href="{% url 'export_diff' item.token %}" class="icon-btn" title="下载 HTML">H</a>
+<a href="{% url 'export_docx' item.token %}" class="icon-btn" title="下载 Word">W</a>
+<a href="{% url 'export_pdf' item.token %}" class="icon-btn" title="下载 PDF">P</a>
+<form method="post" action="{% url 'delete_report' item.token %}" class="delete-form">
+{% csrf_token %}
+<button type="submit" class="icon-btn danger" title="删除记录" data-confirm="确定删除这份报告吗？">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3m-8 0l1 13h8l1-13"/></svg>
+</button>
+</form>
+</div>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-state">
+<div class="empty-icon">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6m-6 4h6"/></svg>
+</div>
+<h2>还没有检测报告</h2>
+<p>完成一次检测后，报告会自动出现在这里。</p>
+<a href="{% url 'index' %}" class="btn btn-primary">开始检测</a>
+</div>
+{% endif %}
+</section>
+{% endblock %}

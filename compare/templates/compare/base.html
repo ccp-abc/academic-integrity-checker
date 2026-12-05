@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}学术规范检测系统{% endblock %}</title>
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=5">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="orb orb-a" aria-hidden="true"></div>
+<div class="orb orb-b" aria-hidden="true"></div>
+<div class="orb orb-c" aria-hidden="true"></div>
+
+<header class="topbar">
+<div class="topbar-inner">
+<a class="brand" href="{% url 'index' %}">
+<span class="brand-mark">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+</span>
+<span class="brand-text">学术规范检测系统</span>
+</a>
+<nav class="nav">
+<a href="{% url 'index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">检测工作台</a>
+<a href="{% url 'corpus' %}" class="{% if request.resolver_match.url_name == 'corpus' or request.resolver_match.url_name == 'batch_compare' or request.resolver_match.url_name == 'batch_detail' %}active{% endif %}">语料库比对</a>
+<a href="{% url 'list_reports' %}" class="{% if request.resolver_match.url_name == 'list_reports' %}active{% endif %}">历史报告</a>
+</nav>
+<div class="user-tools">
+<span class="user-name">{{ request.user.username }}</span>
+<form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}<button type="submit">退出</button></form>
+</div>
+</div>
+</header>
+
+{% if messages %}
+<div class="messages">
+{% for message in messages %}
+<div class="notice">{{ message }}</div>
+{% endfor %}
+</div>
+{% endif %}
+
+<main class="page">
+{% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+<span>学术规范检测系统 · 字符级重复检测引擎</span>
+<span>阈值 13 字 · 报告仅存于本地数据库</span>
+</footer>
+
+<div class="scan-overlay" id="scanOverlay" aria-hidden="true">
+<div class="scan-box">
+<div class="scan-ring"><span></span><span></span><span></span></div>
+<strong>正在分析文本</strong>
+<p>匹配重复片段 · 计算相似度 · 生成差异报告</p>
+</div>
+</div>
+
+<script src="{% static 'js/main.js' %}?v=5"></script>
+</body>
+</html>

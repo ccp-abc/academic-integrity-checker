@@ -1,0 +1,43 @@
+{% extends 'compare/base.html' %}
+{% block title %}批量结果 · 学术规范检测系统{% endblock %}
+{% block content %}
+<section class="page-head reveal">
+<div>
+<span class="eyebrow">BATCH RESULT</span>
+<h1>{{ report.title }}</h1>
+<p>生成于 {{ report.created_at|date:'Y-m-d H:i' }} · 阈值 {{ report.threshold }} 字 · 共 {{ report.results|length }} 篇候选</p>
+</div>
+<a href="{% url 'batch_compare' %}" class="btn btn-small btn-ghost">再次比对</a>
+</section>
+
+<section class="history-card reveal">
+{% if report.results %}
+<div class="table-wrap">
+<table class="history-table">
+<thead><tr><th>排名</th><th>文献标题</th><th>重复率</th><th>综合相似度</th><th>词级相似度</th><th>重复片段</th><th>最长重复</th><th>指纹距离</th></tr></thead>
+<tbody>
+{% for item in report.results %}
+<tr>
+<td><span class="rank-badge">{% widthratio forloop.counter 1 1 %}</span></td>
+<td class="batch-title">{{ item.title }}</td>
+<td>
+<div class="rate-cell">
+<div class="rate-bar"><i style="width:{% widthratio item.rate 1 100 %}%"></i></div>
+<strong>{% widthratio item.rate 1 100 %}%</strong>
+</div>
+</td>
+<td>{% widthratio item.similarity 1 100 %}%</td>
+<td>{% widthratio item.token_similarity 1 100 %}%</td>
+<td>{{ item.count }}</td>
+<td>{{ item.longest }} 字</td>
+<td>{{ item.distance }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% else %}
+<div class="empty-mini">没有找到相似度足够的候选文献。</div>
+{% endif %}
+</section>
+{% endblock %}

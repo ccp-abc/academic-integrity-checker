@@ -1,0 +1,46 @@
+{% extends 'compare/base.html' %}
+{% block title %}批量比对 · 学术规范检测系统{% endblock %}
+{% block content %}
+<section class="page-head reveal">
+<div>
+<span class="eyebrow">BATCH COMPARE</span>
+<h1>语料库批量比对</h1>
+<p>提交一篇文本，系统会用 SimHash 粗筛候选文献，再逐篇精算重复率并排序。</p>
+</div>
+<a href="{% url 'corpus' %}" class="btn btn-small btn-ghost">管理语料库</a>
+</section>
+
+<section class="batch-layout reveal">
+<form method="post" enctype="multipart/form-data" class="batch-form">
+{% csrf_token %}
+{% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+<label class="field-label">检测任务名称<input type="text" name="title" placeholder="例如：期末论文初稿查重"></label>
+<label class="field-label">待检测文本<textarea name="text" rows="12" placeholder="粘贴需要检测的正文…">{{ request.POST.text|default:'' }}</textarea></label>
+<div class="option-bar">
+<div class="option-group">
+<label for="batchThreshold">重复阈值</label>
+<input type="number" id="batchThreshold" name="threshold" min="{{ min_threshold }}" max="{{ max_threshold }}" value="{{ threshold }}" data-threshold-input>
+<span class="option-unit">字</span>
+</div>
+<label class="check-option"><input type="checkbox" name="ignore_punctuation" value="1" checked><span>忽略标点</span></label>
+<label class="check-option"><input type="checkbox" name="use_synonyms" value="1"><span>同义词归一</span></label>
+</div>
+<div class="batch-summary">
+<span class="chip">语料库共 {{ documents|length }} 篇</span>
+<span class="chip">SimHash 粗筛 + 精算</span>
+<span class="chip">结果按重复率降序</span>
+</div>
+<button type="submit" class="btn btn-primary">开始批量比对</button>
+</form>
+<div class="batch-info">
+<h2>工作原理</h2>
+<ol>
+<li><b>归一化</b>：去除标点、统一同义词，消除格式差异。</li>
+<li><b>SimHash 粗筛</b>：为每篇文献生成 64 位指纹，海明距离小于 24 才进入精算。</li>
+<li><b>精确比对</b>：字符级 SequenceMatcher 计算重复率、词级 Jaccard 计算相似度。</li>
+<li><b>结果排序</b>：按重复率降序展示，最快定位可疑来源。</li>
+</ol>
+<p class="hint">粗筛距离阈值较大，目的是宁可多选候选也不漏检；篇幅很短的文献会直接参与精算。</p>
+</div>
+</section>
+{% endblock %}

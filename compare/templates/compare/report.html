@@ -1,0 +1,75 @@
+{% extends 'compare/base.html' %}
+
+{% block title %}报告详情 · 学术规范检测系统{% endblock %}
+
+{% block content %}
+<section class="page-head reveal">
+<div>
+<span class="eyebrow">REPORT {{ record.token|stringformat:'s'|truncatechars:8 }}</span>
+<h1>检测报告详情</h1>
+<p>生成于 {{ record.created_at|date:'Y-m-d H:i' }} · 来源 {{ record.source1_label }} 与 {{ record.source2_label }}</p>
+</div>
+<div class="head-tools">
+<a href="{% url 'list_reports' %}" class="btn btn-small btn-ghost">返回列表</a>
+<a href="{% url 'export_diff' record.token %}" class="btn btn-small btn-ghost">HTML</a>
+<a href="{% url 'export_docx' record.token %}" class="btn btn-small btn-ghost">Word</a>
+<a href="{% url 'export_pdf' record.token %}" class="btn btn-small btn-primary">PDF</a>
+</div>
+</section>
+
+<section class="results reveal">
+<div class="section-head">
+<div><span class="eyebrow">DETECTION RESULT</span><h2>核心指标</h2></div>
+<span class="level-badge level-{{ metrics.level }}">{{ metrics.level_text }}</span>
+</div>
+<div class="result-grid compact">
+<div class="stat-card">
+<span>重复率</span><strong class="stat-value" data-target="{{ metrics.rate }}" data-scale="100" data-suffix="%">0%</strong>
+<small>重复字符 / 最长文本</small>
+</div>
+<div class="stat-card">
+<span>词级相似度</span><strong class="stat-value" data-target="{{ metrics.token_similarity }}" data-scale="100" data-suffix="%">0%</strong>
+<small>分词与同义词归一</small>
+</div>
+<div class="stat-card">
+<span>综合相似度</span><strong class="stat-value" data-target="{{ metrics.similarity }}" data-scale="100" data-suffix="%">0%</strong>
+<small>字符序列整体匹配</small>
+</div>
+<div class="stat-card">
+<span>重复片段</span><strong class="stat-value" data-target="{{ metrics.count }}" data-scale="1" data-suffix="">0</strong>
+<small>长度达到阈值的匹配块</small>
+</div>
+<div class="stat-card">
+<span>最长连续重复</span><strong class="stat-value" data-target="{{ metrics.longest }}" data-scale="1" data-suffix=" 字">0 字</strong>
+<small>建议优先核查</small>
+</div>
+</div>
+</section>
+
+<section class="diff-section reveal">
+<div class="section-head">
+<div><span class="eyebrow">TEXT COMPARISON</span><h2>重复内容标注</h2></div>
+<div class="mark-nav">
+<button type="button" id="prevMark" aria-label="上一个重复片段">‹</button>
+<span id="markCounter">0 / 0</span>
+<button type="button" id="nextMark" aria-label="下一个重复片段">›</button>
+</div>
+</div>
+<div class="legend"><span class="swatch"></span>黄色区域为连续 13 字以上的重复内容</div>
+<div class="text-grid">
+<article class="text-panel">
+<header><span class="dot dot-a"></span>内容源 1 · {{ record.source1_label }}</header>
+<div class="text-body" data-diff-body>{{ highlighted_text1|safe }}</div>
+</article>
+<article class="text-panel">
+<header><span class="dot dot-b"></span>内容源 2 · {{ record.source2_label }}</header>
+<div class="text-body" data-diff-body>{{ highlighted_text2|safe }}</div>
+</article>
+</div>
+</section>
+
+<section class="diff-section reveal">
+<div class="section-head"><div><span class="eyebrow">LINE DIFF</span><h2>逐行差异</h2></div></div>
+<div class="diff-table">{{ diff_html|safe }}</div>
+</section>
+{% endblock %}

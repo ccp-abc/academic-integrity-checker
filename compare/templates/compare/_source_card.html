@@ -1,0 +1,39 @@
+<section class="source-card reveal">
+<div class="source-head">
+<span class="source-index">{{ side }}</span>
+<div class="source-heading">
+<h2>内容源 {{ side }}</h2>
+<p>选择文本、文件或网页作为比对对象</p>
+</div>
+</div>
+<div class="segmented" role="tablist" aria-label="内容源 {{ side }} 输入方式">
+<label class="seg"><input type="radio" name="kind{{ side }}" value="text" {% if kind == 'text' %}checked{% endif %}><span>粘贴文本</span></label>
+<label class="seg"><input type="radio" name="kind{{ side }}" value="file" {% if kind == 'file' %}checked{% endif %}><span>上传文件</span></label>
+<label class="seg"><input type="radio" name="kind{{ side }}" value="url" {% if kind == 'url' %}checked{% endif %}><span>网页链接</span></label>
+</div>
+<div class="pane {% if kind == 'text' %}active{% endif %}" data-pane="text{{ side }}">
+<textarea id="text{{ side }}" name="text{{ side }}" rows="12" placeholder="在此粘贴需要检测的文本，支持中英文混排…">{{ prev_text }}</textarea>
+<div class="pane-foot">
+<span class="counter" data-counter="text{{ side }}">0 字</span>
+<span>连续 <b class="threshold-echo">{{ threshold }}</b> 字以上的相同内容会被标记</span>
+</div>
+</div>
+<div class="pane {% if kind == 'file' %}active{% endif %}" data-pane="file{{ side }}">
+<div class="dropzone" data-dropzone="file{{ side }}" tabindex="0" role="button" aria-label="选择文件">
+<input type="file" name="file{{ side }}" id="file{{ side }}" accept=".txt,.md,.csv,.docx" hidden>
+<div class="drop-icon">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L8 8m4-4l4 4"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+</div>
+<strong>拖拽文件到这里，或点击选择</strong>
+<span>TXT / MD / CSV / DOCX · 单个文件最大 5MB</span>
+</div>
+<div class="file-meta" data-filemeta="file{{ side }}">{% if kind == 'file' and file_label %}已识别：{{ file_label }}{% endif %}</div>
+</div>
+<div class="pane {% if kind == 'url' %}active{% endif %}" data-pane="url{{ side }}">
+<div class="url-field">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.1 0l2-2a5 5 0 00-7.1-7.1L11 5"/><path d="M14 11a5 5 0 00-7.1 0l-2 2a5 5 0 007.1 7.1L13 19"/></svg>
+<input type="text" name="url{{ side }}" id="url{{ side }}" value="{{ prev_url }}" placeholder="https://example.com/article">
+</div>
+<p class="hint">仅抓取公开网页正文，内网与本地地址会被拒绝</p>
+</div>
+</section>

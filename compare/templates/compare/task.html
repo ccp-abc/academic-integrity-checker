@@ -1,0 +1,37 @@
+{% extends 'compare/base.html' %}
+{% block title %}检测进度 · 学术规范检测系统{% endblock %}
+{% block content %}
+<section class="task-page reveal">
+<div class="task-card" id="taskCard" data-token="{{ task.token }}">
+<div class="scan-ring"><span></span><span></span><span></span></div>
+<h1>正在后台检测</h1>
+<p id="taskMessage">正在归一化文本并计算重复率…</p>
+<div class="task-progress"><i id="taskBar" style="width:0%"></i></div>
+<p class="task-status"><span id="taskStep">0</span> / <span id="taskTotal">{{ task.total }}</span></p>
+</div>
+</section>
+<script>
+(function () {
+  var card = document.getElementById('taskCard');
+  var token = card.dataset.token;
+  function poll() {
+    fetch('{% url "task_status" task.token %}', {
+      headers: { 'X-Requested-With': 'XMLHttpRequest' }
+    }).then(function (r) { return r.json(); }).then(function (data) {
+      var percent = data.total ? Math.round(data.progress / data.total * 100) : 0;
+      document.getElementById('taskBar').style.width = percent + '%';
+      document.getElementById('taskStep').textContent = data.progress;
+      if (data.status === 'done') {
+        document.getElementById('taskMessage').textContent = '检测完成，正在跳转报告…';
+        window.location.href = '/reports/' + data.result_token + '/';
+      } else if (data.status === 'failed') {
+        document.getElementById('taskMessage').textContent = '检测失败：' + data.error;
+      } else {
+        setTimeout(poll, 600);
+      }
+    }).catch(function () { setTimeout(poll, 1200); });
+  }
+  poll();
+})();
+</script>
+{% endblock %}
